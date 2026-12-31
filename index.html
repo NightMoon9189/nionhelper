@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kalkulátor</title>
+<style>
+:root{--hatter:#dfe6e2;--lap:#fff;--szoveg:#17302a;--gomb:#17604c;--lcd:#c5d6a8;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--hatter:#101a17;--lap:#1b2a25;--szoveg:#e4eee9;--gomb:#2f8a70;--lcd:#9fb582}}
+body{margin:0;padding:24px 16px;background:var(--hatter);color:var(--szoveg);font:16px system-ui,sans-serif}
+main{max-width:340px;margin:auto}
+section{background:var(--lap);border-radius:14px;padding:18px;margin-bottom:16px}
+h1,h2{margin:0 0 12px;font-size:1.3rem}
+input,button{font:inherit;box-sizing:border-box;border-radius:8px;padding:11px}
+input{width:100%;margin-bottom:8px;border:1px solid #789;background:transparent;color:inherit}
+button{border:0;background:var(--gomb);color:#fff;cursor:pointer}
+#kijelzo{background:var(--lcd);color:#122;text-align:right;font:2rem ui-monospace,monospace;height:64px}
+#gombok{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.sor{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px}
+.sor span{flex:1;overflow-wrap:anywhere}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<section id="uzenet" role="status" hidden></section>
+
+<section id="belepo">
+  <h1>Kalkulátor</h1>
+  <input id="email" type="email" placeholder="E-mail-cím">
+  <input id="jelszo" type="password" placeholder="Jelszó (min. 6)">
+  <button id="be">Bejelentkezés</button>
+  <button id="reg">Regisztráció</button>
+</section>
+
+<section id="app" hidden>
+  <div class="sor"><span id="ki-vagy"></span><button id="kilep">Kijelentkezés</button></div>
+  <div id="szamolo">
+    <input id="kijelzo" readonly aria-label="Kijelző">
+    <div id="gombok"></div>
+  </div>
+</section>
+
+<section id="admin" hidden>
+  <h2>Felhasználók</h2>
+  <div id="lista"></div>
+</section>
+</main>
+
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged }
+  from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import { getFirestore, doc, getDoc, setDoc, updateDoc, collection, onSnapshot }
+  from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+// IDE másold be a Firebase konzolból kapott adatokat:
+const firebaseConfig = {
+  apiKey: "CSERELD-LE",
+  authDomain: "CSERELD-LE",
+  projectId: "CSERELD-LE",
+  appId: "CSERELD-LE"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const $ = id => document.getElementById(id);
+let leallit = [];
+
+function uzen(s) { $('uzenet').textContent = s; $('uzenet').hidden = !s; }
+async function probal(f) {
+  uzen('');
+  try { await f(); } catch (h) { uzen('Nem sikerült: ' + h.code); }
+}
+$('reg').onclick = () => probal(() => createUserWithEmailAndPassword(auth, $('email').value, $('jelszo').value));
+$('be').onclick = () => probal(() => signInWithEmailAndPassword(auth, $('email').value, $('jelszo').value));
+$('kilep').onclick = () => probal(() => signOut(auth));
+
+onAuthStateChanged(auth, user => probal(async () => {
+  leallit.forEach(f => f()); leallit = [];
+  $('belepo').hidden = !!user;
+  $('app').hidden = !user;
+  $('admin').hidden = true;
+  $('szamolo').hidden = true;
+  $('lista').replaceChildren();
+  $('jelszo').value = '';
+  if (!user) return;
+  $('ki-vagy').textContent = user.email;
+
+  if ((await getDoc(doc(db, 'adminok', user.uid))).exists()) {
+    $('szamolo').hidden = false;
+    $('admin').hidden = false;
+    leallit.push(onSnapshot(collection(db, 'felhasznalok'), mutat));
+    return;
+  }
+  const sajat = doc(db, 'felhasznalok', user.uid);
+  if (!(await getDoc(sajat)).exists()) await setDoc(sajat, { email: user.email, engedelyezve: false });
+  leallit.push(onSnapshot(sajat, s => {
+    const ok = s.data()?.engedelyezve === true;
+    $('szamolo').hidden = !ok;
+    uzen(ok ? '' : 'A fiókod az admin jóváhagyására vár.');
+  }));
+}));
+
+function mutat(eredmeny) {
+  $('lista').replaceChildren(...eredmeny.docs.map(d => {
+    const sor = document.createElement('div');
+    const nev = document.createElement('span');
+    const gomb = document.createElement('button');
+    const ok = d.data().engedelyezve;
+    sor.className = 'sor';
+    nev.textContent = d.data().email;
+    gomb.textContent = ok ? 'Letilt' : 'Jóváhagy';
+    gomb.onclick = () => probal(() => updateDoc(d.ref, { engedelyezve: !ok }));
+    sor.append(nev, gomb);
+    return sor;
+  }));
+}
+
+const ki = $('kijelzo');
+function nyom(g) {
+  if (ki.value === 'Hiba') ki.value = '';
+  if (g === 'C') ki.value = '';
+  else if (g === '⌫') ki.value = ki.value.slice(0, -1);
+  else if (g === '=') {
+    try {
+      if (!/^[\d+\-*/.() ]+$/.test(ki.value) || /\*\*|\/\//.test(ki.value)) throw 0;
+      const r = Function('return ' + ki.value.replace(/(^|[^\d.])0+(?=\d)/g, '$1').replace(/-/g, ' - '))();
+      ki.value = Number.isFinite(r) ? String(+r.toPrecision(12)) : 'Hiba';
+    } catch { ki.value = 'Hiba'; }
+  } else ki.value += g;
+}
+for (const g of ['C','(',')','⌫','7','8','9','/','4','5','6','*','1','2','3','-','0','.','=','+']) {
+  const b = document.createElement('button');
+  b.textContent = g;
+  b.onclick = () => nyom(g);
+  $('gombok').append(b);
+}
+</script>
+</body>
+</html>
