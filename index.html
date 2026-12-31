@@ -17,6 +17,7 @@ button:hover,.aktiv,input:focus{border-color:#38bdf8}
 #uzenet{margin-bottom:12px}
 nav,.sor{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
 .jobb{margin-left:auto}
+#racs .panel.piros{border:2px solid #ef4444}
 #racs{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
 #racs .panel{box-sizing:border-box;width:calc((100% - 24px)/3);min-width:290px}
 @media(max-width:640px){#racs .panel{width:100%}}
@@ -68,6 +69,7 @@ import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, si
 import { getFirestore, doc, getDoc, setDoc, updateDoc, collection, onSnapshot }
   from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
+const PIROS = ['5.56x45mm 🧍', 'MP5 🧍', 'Parazeldum por 🧍', 'Speed 🧍']
 const OLDALAK = {
   'Lőszerek': [
     ['9x19mm','TEC-9 / MP5',200,'1_9x19mm.png'],
@@ -135,6 +137,7 @@ function vegosszeg() { $('vegosszeg').textContent = penz([...reszek.values()].re
 
 function kartya([nev, leiras, ar, kep]) {
   const k = elem('div', undefined, 'panel');
+  if (PIROS.includes(nev)) k.classList.add('piros');
   const fej = elem('div', undefined, 'fej');
   const img = elem('img'); img.src = 'kepek/' + kep; img.alt = ''; img.onerror = () => img.remove();
   const adat = elem('div');
