@@ -17,7 +17,9 @@ button:hover,.aktiv,input:focus{border-color:#38bdf8}
 #uzenet{margin-bottom:12px}
 nav,.sor{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
 .jobb{margin-left:auto}
-#racs{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
+#racs{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+#racs .panel{width:calc((100% - 24px)/3);min-width:290px}
+@media(max-width:640px){#racs .panel{width:100%}}
 .fej{display:flex;gap:10px;margin-bottom:10px}
 .fej img{width:52px;height:52px;object-fit:contain}
 .fej small{display:block;color:#8b96aa}
@@ -80,8 +82,8 @@ const OLDALAK = {
     ['5.56x45mm (M4)','M4 / Karabély',5000,'1_5.56x45mm.png'],
     ['7.62x39mm (AK-47)','AK-47',3700,'1_7.62x39mm.png'],
     ['7.62x51mm (M110)','Mesterlövész / DMR',3900,'1_7.62x51mm.png'],
-    ['C4','Leírás',130000,'2_C4.png'],
-    ['7.62x54mmR (Dragu)','Dragunov',3700,'1_7.62x54mmr.png']
+    ['7.62x54mmR (Dragu)','Dragunov',3700,'1_7.62x54mmr.png'],
+    ['C4','Leírás',130000,'2_C4.png']
   ],
   'Fegyverek': [
     ['AK-47','Leírás',330000,'2_AK-47.png'],
