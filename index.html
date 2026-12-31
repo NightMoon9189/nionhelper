@@ -54,14 +54,6 @@ import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, si
 import { getFirestore, doc, getDoc, setDoc, updateDoc, collection, onSnapshot }
   from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
-// IDE másold be a Firebase konzolból kapott adatokat:
-const firebaseConfig = {
-  apiKey: "AIzaSyCbUGZteha1IXdqq66KsW8nD6AhLWuTa5I",
-  authDomain: "nionhelper.firebaseapp.com",
-  projectId: "nionhelper",
-  appId: "1:687186556008:web:9b1ef0a89a9014f6fc37dd"
-};
-
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
