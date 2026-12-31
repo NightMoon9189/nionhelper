@@ -1,5 +1,4 @@
 export const firebaseConfig = {
-const firebaseConfig = {
   apiKey: "AIzaSyCbUGZteha1IXdqq66KsW8nD6AhLWuTa5I",
   authDomain: "nionhelper.firebaseapp.com",
   projectId: "nionhelper",
