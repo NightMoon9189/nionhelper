@@ -58,7 +58,7 @@ nav,.sor{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12
     <div class="panel sor" style="margin-top:12px">Végösszeg: <span id="vegosszeg">0 $</span><button id="nulla">Nullázás</button></div>
   </div>
 
-  <div class="panel sor">Felár: <b id="szazalek">0%</b>
+  <div class="panel sor">Skill: <b id="szazalek">0%</b>
   <input id="felar" type="range" min="0" max="50" value="50" style="flex:1;padding:0;accent-color:#38bdf8">
 </div>
 
@@ -162,7 +162,7 @@ function kartya([nev, leiras, ar, kep]) {
   const allit = n => {
     n = Math.max(0, Math.min(1e7, Math.floor(n) || 0));
     be.value = n || '';
-    const egysegar = Math.round(ar * (100 + +$('felar').value) / 150);
+    const egysegar = PIROS.includes(nev) ? ar : Math.round(ar * (100 + +$('felar').value) / 150);
     arSzoveg.textContent = penz(egysegar) + ' / db';
     reszek.set(be, n * egysegar);
     resz.textContent = penz(n * egysegar);
