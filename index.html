@@ -58,6 +58,10 @@ nav,.sor{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12
     <div class="panel sor" style="margin-top:12px">Végösszeg: <span id="vegosszeg">0 $</span><button id="nulla">Nullázás</button></div>
   </div>
 
+  <div class="panel sor">Felár: <b id="szazalek">0%</b>
+  <input id="felar" type="range" min="0" max="50" value="0" style="flex:1;padding:0;accent-color:#38bdf8">
+</div>
+
   <div id="admin" class="panel" hidden><h2>Felhasználók</h2><div id="lista"></div></div>
 </div>
 </main>
@@ -134,7 +138,14 @@ const gomb = (szoveg, f) => { const b = elem('button', szoveg); b.onclick = f; r
 // --- Kalkulátor ---
 const reszek = new Map();
 let nullazok = [];
-function vegosszeg() { $('vegosszeg').textContent = penz([...reszek.values()].reduce((a, b) => a + b, 0)); }
+function vegosszeg() {
+  const alap = [...reszek.values()].reduce((a, b) => a + b, 0);
+  const felar = +$('felar').value;
+  $('szazalek').textContent = felar + '%';
+  $('vegosszeg').textContent = penz(Math.round(alap * (100 + felar) / 100));
+}
+$('felar').oninput = vegosszeg;
+$('nulla').addEventListener('click', () => { $('felar').value = 0; vegosszeg(); });
 
 function kartya([nev, leiras, ar, kep]) {
   const k = elem('div', undefined, 'panel');
