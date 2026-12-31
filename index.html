@@ -59,7 +59,7 @@ nav,.sor{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12
   </div>
 
   <div class="panel sor">Felár: <b id="szazalek">0%</b>
-  <input id="felar" type="range" min="0" max="50" value="0" style="flex:1;padding:0;accent-color:#38bdf8">
+  <input id="felar" type="range" min="0" max="50" value="50" style="flex:1;padding:0;accent-color:#38bdf8">
 </div>
 
   <div id="admin" class="panel" hidden><h2>Felhasználók</h2><div id="lista"></div></div>
@@ -138,14 +138,12 @@ const gomb = (szoveg, f) => { const b = elem('button', szoveg); b.onclick = f; r
 // --- Kalkulátor ---
 const reszek = new Map();
 let nullazok = [];
+let frissitok = [];
 function vegosszeg() {
-  const alap = [...reszek.values()].reduce((a, b) => a + b, 0);
-  const felar = +$('felar').value;
-  $('szazalek').textContent = felar + '%';
-  $('vegosszeg').textContent = penz(Math.round(alap * (100 + felar) / 100));
+  $('szazalek').textContent = $('felar').value + '%';
+  $('vegosszeg').textContent = penz([...reszek.values()].reduce((a, b) => a + b, 0));
 }
-$('felar').oninput = vegosszeg;
-$('nulla').addEventListener('click', () => { $('felar').value = 0; vegosszeg(); });
+$('felar').oninput = () => frissitok.forEach(f => f());
 
 function kartya([nev, leiras, ar, kep]) {
   const k = elem('div', undefined, 'panel');
@@ -153,7 +151,8 @@ function kartya([nev, leiras, ar, kep]) {
   const fej = elem('div', undefined, 'fej');
   const img = elem('img'); img.src = 'kepek/' + kep; img.alt = ''; img.onerror = () => img.remove();
   const adat = elem('div');
-  adat.append(elem('b', nev), elem('small', leiras), elem('b', penz(ar) + ' / db', 'ar'));
+  const arSzoveg = elem('b', '', 'ar');
+  adat.append(elem('b', nev), elem('small', leiras), arSzoveg);
   const ossz = elem('div', undefined, 'ossz');
   const resz = elem('b', '0 $');
   ossz.append(resz, elem('small', 'RÉSZÖSSZEG'));
@@ -163,13 +162,17 @@ function kartya([nev, leiras, ar, kep]) {
   const allit = n => {
     n = Math.max(0, Math.min(1e7, Math.floor(n) || 0));
     be.value = n || '';
-    reszek.set(nev, n * ar);
-    resz.textContent = penz(n * ar);
+    const egysegar = Math.round(ar * (100 + +$('felar').value) / 150);
+    arSzoveg.textContent = penz(egysegar) + ' / db';
+    reszek.set(be, n * egysegar);
+    resz.textContent = penz(n * egysegar);
     k.classList.toggle('aktiv', n > 0);
     vegosszeg();
   };
   be.oninput = () => allit(+be.value);
   nullazok.push(() => allit(0));
+  frissitok.push(() => allit(+be.value));
+  allit(0);
 
   const menny = elem('div', undefined, 'menny');
   menny.append(gomb('−', () => allit(+be.value - 1)), be, gomb('+', () => allit(+be.value + 1)));
@@ -257,7 +260,24 @@ function mutat(docs) {
     return sor;
   }));
   if (!docs.length) $('lista').append(elem('p', 'Nincs más felhasználó.'));
+};
+  
+onAuthStateChanged(auth, async user => {
+  let ertek = 50;
+  if (user) {
+    try {
+      const s = await getDoc(doc(db, 'beallitasok', user.uid));
+      if (s.exists()) ertek = s.data().felar;
+    } catch (h) { console.error(h); }
+  }
+  $('felar').value = ertek;
+  frissitok.forEach(f => f());
+});
+$('felar').onchange = () => {
+  const u = auth.currentUser;
+  if (u) probal(() => setDoc(doc(db, 'beallitasok', u.uid), { felar: +$('felar').value }));
 }
+  
 </script>
 </body>
 </html>
