@@ -68,21 +68,20 @@ import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, si
 import { getFirestore, doc, getDoc, setDoc, updateDoc, collection, onSnapshot }
   from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
-// TÁRGYAK: ['név', 'leírás', ár, 'képfájl a kepek mappában']
 const OLDALAK = {
   'Lőszerek': [
-    ['9x19mm','Pisztoly / SMG',200,'1_9x19mm.png'],
-    ['.45 ACP','Colt / SMG',200,'1_.45 ACP.png'],
-    ['.357 Magnum','Revolver',1200,'1_.357 MAGNUM.png'],
-    ['.50 AE (Dezi)','Desert Eagle',3000,'1_.50 AE.png'],
-    ['12 Gauge (Sörétes)','Sörétes puska',3800,'1_12 GAUGE.png'],
-    ['4.6x30mm (MP7)','PDW / MP7',2000,'1_4.6x30mm.png'],
-    ['5.7x28mm (P90)','P90',3700,'1_5.7x28mm.png'],
-    ['5.45x39mm (AK-74)','Gépkarabély',2700,'1_5.45x39mm.png'],
-    ['5.56x45mm (M4)','M4 / Karabély',5000,'1_5.56x45mm.png'],
-    ['7.62x39mm (AK-47)','AK-47',3700,'1_7.62x39mm.png'],
-    ['7.62x51mm (M110)','Mesterlövész / DMR',3900,'1_7.62x51mm.png'],
-    ['7.62x54mmR (Dragu)','Dragunov',3700,'1_7.62x54mmr.png'],
+    ['9x19mm','TEC-9 / MP5',200,'1_9x19mm.png'],
+    ['.45 ACP','Colt-45',200,'1_.45 ACP.png'],
+    ['.357 Magnum','Revolver',1400,'1_.357 MAGNUM.png'],
+    ['.50 AE','Desert Eagle',3000,'1_.50 AE.png'],
+    ['12 Gauge','Sörétes puska',3900,'1_12 GAUGE.png'],
+    ['4.6x30mm','MP7',2300,'1_4.6x30mm.png'],
+    ['5.7x28mm','P90',3900,'1_5.7x28mm.png'],
+    ['5.45x39mm','AK-74',3000,'1_5.45x39mm.png'],
+    ['5.56x45mm🧍','M4',5000,'1_5.56x45mm.png'],
+    ['7.62x39mm','AK-47',3900,'1_7.62x39mm.png'],
+    ['7.62x51mm','M110',3900,'1_7.62x51mm.png'],
+    ['7.62x54mmR','Dragunov SVD',3700,'1_7.62x54mmr.png'],
     ['C4','Leírás',130000,'2_C4.png']
   ],
   'Fegyverek': [
