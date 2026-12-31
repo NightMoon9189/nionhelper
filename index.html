@@ -203,7 +203,7 @@ onAuthStateChanged(auth, user => probal(async () => {
   $('nulla').click();
   $('jelszo').value = '';
   if (!user) return;
-  $('ki-vagy').textContent = user.email;
+  $('ki-vagy').textContent = 'Szia ' + user.email.split('@')[0] + '!';
 
   if ((await getDoc(doc(db, 'adminok', user.uid))).exists()) {
     jogosult = true;
